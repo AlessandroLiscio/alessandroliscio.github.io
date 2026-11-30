@@ -156,25 +156,41 @@
   paint();
   sync();
 
-  /* ---- career timeline: filter chips, and cards that arrive as they scroll into view (brand.css hides them only while motion is on) ---- */
-  const timeline = document.querySelector('.timeline');
-  if (timeline) {
-    const items = [...timeline.querySelectorAll('.tl > li')];
-    const filters = timeline.querySelector('.filters');
+  /* ---- filter chips: each row of chips filters its own list (the career timeline, the Journal) ---- */
+  document.querySelectorAll('.filters').forEach((filters) => {
+    const scope = filters.parentElement;
     const buttons = [...filters.querySelectorAll('button')];
+    const rows = [...scope.querySelectorAll('li[data-kind]')];
+    const bands = [...scope.querySelectorAll('.yr')];
     filters.hidden = false;
     buttons.forEach((b) => b.addEventListener('click', () => {
       buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-      items.forEach((li) => { li.hidden = !!b.dataset.kind && li.dataset.kind !== b.dataset.kind; });
+      rows.forEach((li) => { li.hidden = !!b.dataset.kind && li.dataset.kind !== b.dataset.kind; });
+      // an emptied year goes, and the space above each year left is counted again by the rule update_site.py uses
+      let previous = 0;
+      bands.forEach((band) => {
+        band.hidden = !band.querySelector('li[data-kind]:not([hidden])');
+        if (band.hidden) return;
+        const year = Number(band.dataset.year); // 0 for the undated band
+        band.style.setProperty('--dy', previous && year ? previous - year : 1);
+        previous = year;
+      });
     }));
-    if ('IntersectionObserver' in window) {
-      const watcher = new IntersectionObserver((seen) => seen.forEach((s) => {
-        if (!s.isIntersecting) return;
-        s.target.classList.add('seen'); watcher.unobserve(s.target);
-      }), { threshold: 0.1 });
-      items.forEach((li) => watcher.observe(li));
-      timeline.querySelector('.tl').classList.add('reveal');
-    }
+  });
+
+  /* ---- career timeline: years and cards arrive as they scroll into view (brand.css hides them only while motion is on) ---- */
+  const list = document.querySelector('.tl');
+  if (list && 'IntersectionObserver' in window) {
+    // watched for good: what leaves below the screen waits again, so it arrives again on the next scroll down.
+    // A hidden or filtered element reports a box at 0, so it keeps its state; so does one that left above.
+    const watcher = new IntersectionObserver((changes) => changes.forEach((s) => {
+      if (s.intersectionRatio >= 0.1) s.target.classList.add('seen');
+      else if (!s.isIntersecting && s.boundingClientRect.top > 0) s.target.classList.remove('seen');
+    }), { threshold: [0, 0.1] });
+    list.querySelectorAll('.yr, .yr-items > li').forEach((el) => watcher.observe(el));
+    list.classList.add('reveal');
+    // brand.css shows a focused card at once; leaving it in the middle of its arrival must not blank it again
+    list.addEventListener('focusout', (e) => requestAnimationFrame(() => e.target.closest('.tl-card')?.getAnimations().forEach((a) => a.finish())));
   }
 
   /* ---- views: hash routes, a dissolve between them. An article page has no views and stops here. ---- */

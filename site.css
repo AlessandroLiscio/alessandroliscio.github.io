@@ -20,11 +20,12 @@ body { margin: 0; min-height: 100vh; background: radial-gradient(1000px 640px at
 #ambient { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .wrap { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding-block: 28px 64px; display: grid; gap: 40px; }
 /* single-column grids: minmax(0, 1fr) so a wide child (a long word, an image) never widens the page */
-.wrap, .view, .folio, .folio-head, .hero-text, .cv-body, .post, .post-body, .timeline, .tl, .tl-card, .journal-group { grid-template-columns: minmax(0, 1fr); }
+.wrap, .view, .folio, .folio-head, .hero-text, .cv-body, .post, .post-body, .timeline, .tl, .tl-card { grid-template-columns: minmax(0, 1fr); }
 h1, h2, h3, h4, p, li, b { overflow-wrap: break-word; }
 a { color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: .18em; overflow-wrap: anywhere; }
 a:hover { color: var(--ink); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 1px; }
+[tabindex="-1"]:focus { outline: none; } /* site.js moves focus to a view's heading, which nobody can operate: no box */
 h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; line-height: 1.14; text-wrap: balance; margin: 0; color: var(--ink); text-shadow: 0 2px 0 rgba(18, 11, 13, .7), 0 0 38px rgba(216, 169, 62, .2); }
 h1 { font-size: var(--t-name); }
 h2 { font-size: var(--t-h2); }
@@ -38,8 +39,8 @@ p { margin: 0; max-width: 65ch; }
 .muted { color: var(--muted); }
 .divider { display: block; width: min(420px, 100%); height: auto; color: var(--gold); }
 .divider circle { fill: var(--bg); }
-/* the engraved label face, shared by tabs, link plaques, story and back links, chips and filters */
-.tabs a, .links a, .go, .back, .chips li, .filters button { font-family: var(--f-display); font-weight: 600; text-transform: uppercase; }
+/* the engraved label face, shared by tabs, link plaques, back links, chips and filters */
+.tabs a, .links a, .back, .chips li, .filters button { font-family: var(--f-display); font-weight: 600; text-transform: uppercase; }
 
 /* masthead */
 .mast { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
@@ -63,9 +64,9 @@ p { margin: 0; max-width: 65ch; }
 .hero { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 36px; align-items: center; }
 .hero.solo { grid-template-columns: minmax(0, 1fr); }
 .hero-text { display: grid; gap: 18px; }
-/* the figure stands in the scene: warm rim light, fog and embers in front, shoulders lost in the dark; nothing behind the head (a ring or glow there reads as a halo) */
+/* the figure stands in the scene: fog and embers in front, shoulders lost in the dark; no light on its edge and nothing behind the head (a rim, ring or glow reads as a halo) */
 .figure { position: relative; width: 320px; aspect-ratio: 1; max-width: 100%; }
-.figure img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: saturate(.86) sepia(.12) drop-shadow(-2px 1px 1.5px rgba(246, 168, 86, .75)); -webkit-mask-image: linear-gradient(#000 60%, transparent 97%); mask-image: linear-gradient(#000 60%, transparent 97%); }
+.figure img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: saturate(.86) sepia(.12); -webkit-mask-image: linear-gradient(#000 60%, transparent 97%); mask-image: linear-gradient(#000 60%, transparent 97%); }
 .fog-front { position: absolute; inset: auto -12% -4%; height: 42%; pointer-events: none; overflow: hidden; -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent); mask-image: radial-gradient(closest-side, #000 45%, transparent); }
 .fog-front span { position: absolute; bottom: 0; width: 80%; height: 100%; background: radial-gradient(closest-side, rgba(112, 86, 84, .5), rgba(112, 86, 84, .18) 60%, transparent); filter: blur(6px); animation: fogx 26s ease-in-out infinite alternate; }
 .fog-front span:last-child { left: 30%; height: 70%; animation-duration: 34s; animation-direction: alternate-reverse; }
@@ -82,35 +83,57 @@ p { margin: 0; max-width: 65ch; }
 .links a { display: inline-block; font-size: .8rem; letter-spacing: .16em; text-decoration: none; color: var(--ink); padding: 11px 22px; border: 3px double var(--gold); background: rgba(216, 169, 62, .09); }
 .links a:hover { background: rgba(216, 169, 62, .22); }
 
-/* Home: the career timeline, a gold thread with one node per entry; one column, alternating sides on wide screens */
+/* Home: the career timeline, a gold thread with one node per year; same-year cards sit side by side on wide screens */
 .timeline { display: grid; gap: 24px; }
 .filters { display: flex; flex-wrap: wrap; gap: 10px; }
 .filters[hidden] { display: none; }
 .filters button { font-size: .74rem; letter-spacing: .18em; color: var(--ink); background: rgba(216, 169, 62, .08); border: 1px solid var(--gold); padding: 9px 14px; cursor: pointer; }
 .filters button:hover { background: rgba(216, 169, 62, .22); }
 .filters button[aria-pressed='true'] { background: var(--gold); color: var(--bg); }
-.tl { position: relative; display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
-.tl::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 1px; background: linear-gradient(var(--gold), rgba(216, 169, 62, .2)); }
-.tl > li { position: relative; margin-left: 28px; --slide: 14px; /* less than the page padding, so a waiting card never widens a phone */ }
-.tl > li::before { content: ""; position: absolute; top: 22px; left: -27px; width: 9px; height: 9px; background: var(--gold); transform: rotate(45deg); box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px rgba(216, 169, 62, .6); }
-.tl-card { display: grid; gap: 8px; padding: 16px 20px 18px; border: 1px solid rgba(216, 169, 62, .5); background: linear-gradient(180deg, rgba(216, 169, 62, .07), transparent 40%), var(--panel); }
+.tl { display: grid; margin: 0; padding: 0; list-style: none; }
+/* a year band: --dy (years since the band above) sets the space over it, one --u per empty year. The bands touch, so their rails read as one thread. */
+/* shortcut: gaps over 4 empty years are capped without a break mark, add one when data needs it */
+.yr { --u: 20px; --gap: calc(16px + clamp(0, var(--dy) - 1, 4) * var(--u)); position: relative; padding-top: var(--gap); }
+/* the rail, with one faint tick in the gap for each empty year */
+.yr::before { content: ""; position: absolute; top: 0; bottom: 0; left: 1px; width: 9px; background: repeating-linear-gradient(transparent 0 calc(var(--u) - 1px), var(--line) 0 var(--u)) top / 100% calc(var(--gap) - 8px) no-repeat, linear-gradient(rgba(216, 169, 62, .6), rgba(216, 169, 62, .6)) center / 1px 100% no-repeat; transform-origin: top; }
+.yr-mark { position: relative; max-width: none; min-height: 1.5em; padding-left: 28px; color: var(--gold); }
+.yr-mark::before { content: ""; position: absolute; top: calc(50% - 4.5px); left: 1px; width: 9px; height: 9px; background: var(--gold); transform: rotate(45deg); box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px rgba(216, 169, 62, .6); }
+.yr-items { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 14px; align-items: start; margin: 0 0 0 28px; padding: 10px 0 0; list-style: none; }
+.tl-card { position: relative; display: grid; gap: 8px; padding: 16px 20px 18px; border: 1px solid rgba(216, 169, 62, .5); background: linear-gradient(180deg, rgba(216, 169, 62, .07), transparent 40%), var(--panel); }
 .tl-card:hover { border-color: var(--gold); }
-.tl-card h3 { text-transform: none; letter-spacing: .03em; font-size: 1.08rem; }
+.tl-card h3 { font: 500 1.15rem/1.25 var(--f-body); text-transform: none; letter-spacing: 0; }
 .tl-kind { color: var(--gold); margin-right: .8em; }
-.go { justify-self: start; margin-top: 6px; font-size: .78rem; letter-spacing: .16em; }
+.thesis { font: italic 400 1.02rem/1.3 var(--f-body); color: var(--muted); }
+/* the title is the link, stretched over its whole card or row; the ring goes round that (a browser without :has keeps the link's own) */
+.tl-card h3 a, .toc h3 a { color: var(--ink); text-decoration: underline 1px var(--gold); }
+.tl-card h3 a::after, .toc h3 a::after { content: ""; position: absolute; inset: 0; }
+.tl-card:has(a:focus-visible), .toc li:has(a:focus-visible) { outline: 2px solid var(--gold); outline-offset: 3px; }
+.tl-card:has(a:focus-visible) a:focus-visible, .toc li:has(a:focus-visible) a:focus-visible { outline: none; }
+.yr[hidden], .yr-items > li[hidden], .toc > li[hidden] { display: none; } /* an author display would beat the browser's own [hidden] rule */
 @media (min-width: 721px) {
   .tl { --rail: 30px; }
-  .tl::before { left: 50%; }
-  .tl > li { width: calc(50% - var(--rail)); margin-left: 0; --slide: -14px; }
-  .tl > li::before { left: calc(100% + var(--rail) - 4px); }
-  .tl > li:nth-child(even of :not([hidden])) { justify-self: end; --slide: 14px; }
-  .tl > li:nth-child(even of :not([hidden]))::before { left: auto; right: calc(100% + var(--rail) - 5px); }
+  .yr { --u: 40px; }
+  .yr::before { left: calc(50% - 4.5px); }
+  .yr-mark { padding-left: calc(50% + 18px); }
+  .yr-mark::before { left: calc(50% - 4.5px); }
+  .yr-items { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(2 * var(--rail)); margin-left: 0; }
 }
-/* motion only: the page is complete at rest, and a card waits unseen only once site.js has marked the list for reveal */
+/* motion only: the page is complete at rest, and a year waits unseen only once site.js has marked the list for reveal. It re-arms below the screen, so it plays again on the next scroll down. */
+@keyframes cardIn { from { opacity: 0; transform: translateY(8px); } }
 @media screen and (prefers-reduced-motion: no-preference) {
-  html:not(.still) .tl.reveal > li:not(.seen) > .tl-card:not(:focus-within) { opacity: 0; transform: translateX(var(--slide)); }
-  html:not(.still) .tl > li.seen > .tl-card { transition: opacity .7s var(--ease), transform .45s var(--ease), border-color .25s; }
-  html:not(.still) .tl > li > .tl-card:hover { transform: translateY(-3px); }
+  html:not(.still) .tl.reveal .yr:not(.seen)::before { transform: scaleY(0); }
+  html:not(.still) .tl.reveal .yr:not(.seen) > .yr-mark { opacity: 0; }
+  html:not(.still) .tl.reveal .yr:not(.seen) > .yr-mark::before { transform: rotate(45deg) scale(.6); }
+  html:not(.still) .tl.reveal .yr-items > li:not(.seen) > .tl-card:not(:focus-within) { opacity: 0; }
+  html:not(.still) .tl .yr.seen::before { transition: transform 420ms var(--ease); }
+  html:not(.still) .tl .yr.seen > .yr-mark { transition: opacity 260ms var(--ease) 120ms; }
+  html:not(.still) .tl .yr.seen > .yr-mark::before { transition: transform 260ms var(--ease) 120ms; }
+  html:not(.still) .tl .tl-card { transition: transform .25s var(--ease), border-color .25s; }
+  html:not(.still) .tl .tl-card:hover { transform: translateY(-3px); }
+  html:not(.still) .tl .yr-items > li.seen > .tl-card { animation: cardIn 450ms var(--ease) backwards; }
+  html:not(.still) .tl .yr-items > li.seen:nth-child(2) > .tl-card { animation-delay: 70ms; }
+  html:not(.still) .tl .yr-items > li.seen:nth-child(n+3) > .tl-card { animation-delay: 140ms; }
+  html:not(.still) .tl .yr-items > li.seen > .tl-card:focus-within { animation-duration: 1ms; animation-delay: 0s; }
 }
 
 /* CV: manuscript margins, section names in the left margin */
@@ -130,15 +153,14 @@ p { margin: 0; max-width: 65ch; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .chips li { font-size: .74rem; letter-spacing: .18em; padding: 7px 14px; border: 1px solid var(--gold); box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 4px rgba(216, 169, 62, .5); }
 
-/* Journal: illuminated panels, grouped by kind */
-.journal-group { display: grid; gap: 26px; }
-.journal-group > h3 { font-size: .9rem; letter-spacing: .12em; color: var(--gold); }
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 24px; padding: 0; margin: 0; list-style: none; }
-.card { position: relative; display: grid; gap: 10px; align-content: start; padding: 30px 28px 26px; border: 1px solid rgba(216, 169, 62, .62); background: linear-gradient(180deg, rgba(216, 169, 62, .07), transparent 40%), var(--panel); box-shadow: 0 18px 40px -18px var(--bg); }
-.card::before { content: ""; position: absolute; inset: 6px; pointer-events: none; border: 1px solid rgba(216, 169, 62, .38); background: linear-gradient(var(--gold), var(--gold)) 0 0 / 6px 6px no-repeat, linear-gradient(var(--gold), var(--gold)) 100% 0 / 6px 6px no-repeat, linear-gradient(var(--gold), var(--gold)) 0 100% / 6px 6px no-repeat, linear-gradient(var(--gold), var(--gold)) 100% 100% / 6px 6px no-repeat; }
-.card::after { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; margin-left: -6px; background: var(--gold); transform: rotate(45deg); box-shadow: 0 0 0 4px var(--bg); }
-.card h4 { text-transform: none; letter-spacing: .03em; font-size: 1.18rem; margin: 0; }
-.card .go { position: relative; z-index: 1; }
+/* Journal: a table of contents, one row per story with its year in the margin; the whole row is the link */
+.toc { margin: 0; padding: 8px 32px; list-style: none; background: var(--sheet); border: 1px solid var(--line); }
+.toc > li { position: relative; display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 4px 24px; padding-block: 16px; }
+.toc > li:not([hidden]) ~ li { border-top: 1px solid var(--line); } /* no rule above the first row on show */
+.toc > li:hover { background: rgba(216, 169, 62, .06); }
+.toc > li > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.toc h3 { font: 500 1.25rem/1.25 var(--f-body); text-transform: none; letter-spacing: 0; }
+.toc-sub { font-size: 1.05rem; font-style: italic; color: var(--muted); }
 
 /* one article */
 .post { display: grid; gap: 22px; background: var(--sheet); border: 1px solid var(--line); padding: 32px clamp(18px, 5vw, 56px) 40px; }
@@ -164,7 +186,8 @@ p { margin: 0; max-width: 65ch; }
   .hero-text .kicker::after { display: none; } /* a long location wraps here and would leave the rule hanging */
   .cv { padding: 4px 18px; }
   .cv-sec { grid-template-columns: minmax(0, 1fr); padding-block: 22px; }
-  .cards { grid-template-columns: minmax(0, 1fr); }
+  .toc { padding: 4px 18px; }
+  .toc > li { grid-template-columns: 3.5rem minmax(0, 1fr); column-gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .drift { animation: none !important; }
