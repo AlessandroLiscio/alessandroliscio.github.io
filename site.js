@@ -156,25 +156,15 @@
   paint();
   sync();
 
-  /* ---- filter chips: each row of chips filters its own list (the career timeline, the Journal) ---- */
+  /* ---- filter chips: each row of chips filters its own list (the Journal) ---- */
   document.querySelectorAll('.filters').forEach((filters) => {
     const scope = filters.parentElement;
     const buttons = [...filters.querySelectorAll('button')];
     const rows = [...scope.querySelectorAll('li[data-kind]')];
-    const bands = [...scope.querySelectorAll('.yr')];
     filters.hidden = false;
     buttons.forEach((b) => b.addEventListener('click', () => {
       buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
       rows.forEach((li) => { li.hidden = !!b.dataset.kind && li.dataset.kind !== b.dataset.kind; });
-      // an emptied year goes, and the space above each year left is counted again by the rule update_site.py uses
-      let previous = 0;
-      bands.forEach((band) => {
-        band.hidden = !band.querySelector('li[data-kind]:not([hidden])');
-        if (band.hidden) return;
-        const year = Number(band.dataset.year); // 0 for the undated band
-        band.style.setProperty('--dy', previous && year ? previous - year : 1);
-        previous = year;
-      });
     }));
   });
 
@@ -182,7 +172,7 @@
   const list = document.querySelector('.tl');
   if (list && 'IntersectionObserver' in window) {
     // watched for good: what leaves below the screen waits again, so it arrives again on the next scroll down.
-    // A hidden or filtered element reports a box at 0, so it keeps its state; so does one that left above.
+    // A hidden element reports a box at 0, so it keeps its state; so does one that left above.
     const watcher = new IntersectionObserver((changes) => changes.forEach((s) => {
       if (s.intersectionRatio >= 0.1) s.target.classList.add('seen');
       else if (!s.isIntersecting && s.boundingClientRect.top > 0) s.target.classList.remove('seen');
